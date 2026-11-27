@@ -4,7 +4,7 @@
 
 **Versão:** 2.0 | **Status:** Em desenvolvimento  
 **Arquiteto:** Guilherme Gomes | **Segurança:** Adriano  
-**Disciplina:** Desenvolvimento Web Orientado a IA — Prof. William Ribeiro (CEUB)
+**Disciplina:** Desenvolvimento Web Orientado a IA — Professor: William Ribeiro (CEUB)
 
 ---
 
