@@ -1,0 +1,153 @@
+// Padrão de tabelas: tbl_NNN_nome (ex: tbl_001_usuarios)
+// Regra do Prof. William Ribeiro
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// tbl_001_usuarios
+model Usuario {
+  id        String   @id @default(uuid())
+  nome      String
+  email     String   @unique
+  senha     String
+  role      Role     @default(CONSUMIDOR)
+  ativo     Boolean  @default(true)
+  criadoEm DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  produtor  Produtor?
+  pedidos   Pedido[]
+
+  @@map("tbl_001_usuarios")
+}
+
+// tbl_002_produtores
+model Produtor {
+  id                  String   @id @default(uuid())
+  usuarioId           String   @unique
+  nomeFantasia        String
+  cpfCnpj             String   @unique
+  certificacaoOrganica Boolean @default(false)
+  numeroCertificacao  String?
+  descricao           String?
+  latitude            Float?
+  longitude           Float?
+  cidade              String
+  estado              String
+  ativo               Boolean  @default(true)
+  criadoEm            DateTime @default(now())
+  atualizadoEm        DateTime @updatedAt
+
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id])
+  produtos  Produto[]
+
+  @@map("tbl_002_produtores")
+}
+
+// tbl_003_produtos
+model Produto {
+  id          String   @id @default(uuid())
+  produtorId  String
+  nome        String
+  descricao   String?
+  preco       Decimal  @db.Decimal(10, 2)
+  unidade     String   // ex: kg, unidade, litro
+  estoque     Int      @default(0)
+  categoria   Categoria
+  imagem      String?
+  ativo       Boolean  @default(true)
+  criadoEm   DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  produtor    Produtor       @relation(fields: [produtorId], references: [id])
+  itensPedido ItemPedido[]
+
+  @@map("tbl_003_produtos")
+}
+
+// tbl_004_pedidos
+model Pedido {
+  id            String       @id @default(uuid())
+  usuarioId     String
+  status        StatusPedido @default(PENDENTE)
+  total         Decimal      @db.Decimal(10, 2)
+  enderecoEntrega String
+  pagamentoId   String?
+  criadoEm     DateTime     @default(now())
+  atualizadoEm DateTime     @updatedAt
+
+  usuario     Usuario      @relation(fields: [usuarioId], references: [id])
+  itens       ItemPedido[]
+  pagamento   Pagamento?
+
+  @@map("tbl_004_pedidos")
+}
+
+// tbl_005_itens_pedido
+model ItemPedido {
+  id         String  @id @default(uuid())
+  pedidoId   String
+  produtoId  String
+  quantidade Int
+  precoUnit  Decimal @db.Decimal(10, 2)
+
+  pedido   Pedido  @relation(fields: [pedidoId], references: [id])
+  produto  Produto @relation(fields: [produtoId], references: [id])
+
+  @@map("tbl_005_itens_pedido")
+}
+
+// tbl_006_pagamentos
+model Pagamento {
+  id              String         @id @default(uuid())
+  pedidoId        String         @unique
+  stripePaymentId String?
+  valor           Decimal        @db.Decimal(10, 2)
+  status          StatusPagamento @default(PENDENTE)
+  metodoPagamento String?
+  criadoEm       DateTime       @default(now())
+
+  pedido  Pedido @relation(fields: [pedidoId], references: [id])
+
+  @@map("tbl_006_pagamentos")
+}
+
+enum Role {
+  CONSUMIDOR
+  PRODUTOR
+  ADMIN
+}
+
+enum Categoria {
+  FRUTAS
+  VERDURAS
+  LEGUMES
+  GRAOS
+  LATICINIOS
+  OVOS
+  PROCESSADOS
+  BEBIDAS
+  OUTROS
+}
+
+enum StatusPedido {
+  PENDENTE
+  CONFIRMADO
+  EM_PREPARO
+  EM_ENTREGA
+  ENTREGUE
+  CANCELADO
+}
+
+enum StatusPagamento {
+  PENDENTE
+  APROVADO
+  RECUSADO
+  REEMBOLSADO
+}

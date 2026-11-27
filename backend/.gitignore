@@ -1,0 +1,7 @@
+# EcoFeira Backend
+
+node_modules/
+dist/
+.env
+*.log
+coverage/

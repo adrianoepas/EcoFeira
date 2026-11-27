@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ecofeira_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ecofeira
+      POSTGRES_PASSWORD: ecofeira_pass
+      POSTGRES_DB: ecofeira_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ecofeira_network
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: ecofeira_portainer
+    restart: always
+    ports:
+      - '9000:9000'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - ecofeira_network
+
+volumes:
+  postgres_data:
+  portainer_data:
+
+networks:
+  ecofeira_network:
+    driver: bridge
