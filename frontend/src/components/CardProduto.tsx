@@ -1,75 +1,70 @@
 import { Link } from 'react-router-dom'
-import { ShoppingCart, Leaf, MapPin } from 'lucide-react'
-import { useCarrinhoStore } from '../store/carrinho.store'
+import { Plus, Check, Sun } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'react-toastify'
+import type { Produto } from '@/types'
+import { useCarrinhoStore } from '@/store/carrinho.store'
+import { formatarPreco } from '@/lib/formato'
+import ProdutoArte from './ProdutoArte'
+import { Local, SeloOrganico } from './Selos'
 
-interface CardProdutoProps {
-  id: string
-  nome: string
-  preco: number
-  unidade: string
-  imagem?: string
-  produtor: { nomeFantasia: string; cidade: string }
-  categoria: string
-  certificacaoOrganica?: boolean
-}
+export default function CardProduto({ produto }: { produto: Produto }) {
+  const adicionar = useCarrinhoStore((s) => s.adicionar)
+  const [adicionado, setAdicionado] = useState(false)
+  const esgotado = produto.estoque === 0
 
-export default function CardProduto({
-  id, nome, preco, unidade, imagem, produtor, categoria, certificacaoOrganica,
-}: CardProdutoProps) {
-  const { adicionarItem } = useCarrinhoStore()
-
-  const handleAdicionarCarrinho = (e: React.MouseEvent) => {
+  const handleAdicionar = (e: React.MouseEvent) => {
     e.preventDefault()
-    adicionarItem({ produtoId: id, nome, preco, quantidade: 1, imagem, unidade })
+    if (!adicionar(produto)) {
+      toast.warn(`Só temos ${produto.estoque} unidades de ${produto.nome}`)
+      return
+    }
+    setAdicionado(true)
+    setTimeout(() => setAdicionado(false), 1200)
   }
 
   return (
-    <article className="card hover:shadow-md transition-shadow group">
-      <Link to={`/produto/${id}`}>
-        {/* Imagem */}
-        <div className="aspect-square bg-gray-100 rounded-lg mb-3 overflow-hidden">
-          {imagem ? (
-            <img src={imagem} alt={nome} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Leaf className="w-12 h-12 text-primary-300" aria-hidden="true" />
-            </div>
+    <article className="group animate-surgir">
+      <Link
+        to={`/produto/${produto.id}`}
+        className="card flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-elevada"
+      >
+        <div className="relative aspect-[4/3]">
+          <ProdutoArte nome={produto.nome} imagem={produto.imagem} />
+          {produto.produtor.certificacaoOrganica && (
+            <div className="absolute left-3 top-3"><SeloOrganico compacto /></div>
+          )}
+          {produto.estoque > 0 && produto.estoque <= 10 && (
+            <span className="chip absolute right-3 top-3 bg-white/90 text-tomate-600">Últimas {produto.estoque}</span>
           )}
         </div>
 
-        {/* Badges */}
-        <div className="flex gap-1 mb-2 flex-wrap">
-          <span className="text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full font-medium">
-            {categoria}
-          </span>
-          {certificacaoOrganica && (
-            <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
-              🌿 Orgânico
-            </span>
+        <div className="flex flex-1 flex-col p-4">
+          <h3 className="font-sans text-[15px] font-semibold leading-snug text-primary-950">{produto.nome}</h3>
+          <p className="mt-0.5 truncate text-xs text-primary-900/60">
+            {produto.produtor.nomeFantasia} · <Local cidade={produto.produtor.cidade} estado={produto.produtor.estado} />
+          </p>
+          {produto.luz && (
+            <p className="mt-2 inline-flex items-center gap-1 text-xs text-primary-900/60">
+              <Sun className="h-3.5 w-3.5 text-mel-600" aria-hidden="true" /> {produto.luz}
+            </p>
           )}
-        </div>
 
-        <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">{nome}</h3>
-
-        <div className="flex items-center gap-1 text-xs text-gray-500 mb-3">
-          <MapPin className="w-3 h-3" aria-hidden="true" />
-          <span>{produtor.nomeFantasia} · {produtor.cidade}</span>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="text-lg font-bold text-primary-700">
-              R$ {preco.toFixed(2).replace('.', ',')}
-            </span>
-            <span className="text-xs text-gray-500 ml-1">/{unidade}</span>
+          <div className="mt-auto flex items-end justify-between pt-4">
+            <p>
+              <span className="font-display text-xl font-semibold text-primary-800">{formatarPreco(produto.preco)}</span>
+              <span className="mt-0.5 block text-xs text-primary-900/50">{produto.unidade}</span>
+            </p>
+            <button
+              onClick={handleAdicionar}
+              disabled={esgotado}
+              className={`grid h-10 w-10 place-items-center rounded-full text-white shadow-suave transition active:scale-90 disabled:bg-stone-300 ${
+                adicionado ? 'bg-primary-500' : 'bg-primary-700 hover:bg-primary-800'}`}
+              aria-label={esgotado ? `${produto.nome} esgotado` : `Adicionar ${produto.nome} ao carrinho`}
+            >
+              {adicionado ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+            </button>
           </div>
-          <button
-            onClick={handleAdicionarCarrinho}
-            className="p-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors"
-            aria-label={`Adicionar ${nome} ao carrinho`}
-          >
-            <ShoppingCart className="w-4 h-4" />
-          </button>
         </div>
       </Link>
     </article>

@@ -1,63 +1,72 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import type { Categoria, Produto } from '@/types'
 
 export interface ItemCarrinho {
   produtoId: string
   nome: string
   preco: number
-  quantidade: number
-  imagem?: string
   unidade: string
+  categoria: Categoria
+  estoque: number
+  produtorNome: string
+  imagem?: string | null
+  quantidade: number
 }
 
 interface CarrinhoState {
   itens: ItemCarrinho[]
-  adicionarItem: (item: ItemCarrinho) => void
-  removerItem: (produtoId: string) => void
-  atualizarQuantidade: (produtoId: string, quantidade: number) => void
+  /** Adiciona respeitando o estoque. Retorna false se não couber. */
+  adicionar: (produto: Produto, quantidade?: number) => boolean
+  remover: (produtoId: string) => void
+  alterarQuantidade: (produtoId: string, quantidade: number) => void
   limpar: () => void
-  total: () => number
-  quantidadeTotal: () => number
 }
 
 export const useCarrinhoStore = create<CarrinhoState>()(
   persist(
     (set, get) => ({
       itens: [],
-      adicionarItem: (item) => {
-        const { itens } = get()
-        const existe = itens.find((i) => i.produtoId === item.produtoId)
-        if (existe) {
-          set({
-            itens: itens.map((i) =>
-              i.produtoId === item.produtoId
-                ? { ...i, quantidade: i.quantidade + item.quantidade }
-                : i
-            ),
-          })
+      adicionar: (produto, quantidade = 1) => {
+        const atual = get().itens.find((i) => i.produtoId === produto.id)
+        const nova = (atual?.quantidade ?? 0) + quantidade
+        if (nova > produto.estoque) return false
+        if (atual) {
+          set({ itens: get().itens.map((i) => (i.produtoId === produto.id ? { ...i, quantidade: nova } : i)) })
         } else {
-          set({ itens: [...itens, item] })
+          set({
+            itens: [
+              ...get().itens,
+              {
+                produtoId: produto.id,
+                nome: produto.nome,
+                preco: Number(produto.preco),
+                unidade: produto.unidade,
+                categoria: produto.categoria,
+                estoque: produto.estoque,
+                produtorNome: produto.produtor.nomeFantasia,
+                imagem: produto.imagem,
+                quantidade,
+              },
+            ],
+          })
         }
+        return true
       },
-      removerItem: (produtoId) =>
-        set({ itens: get().itens.filter((i) => i.produtoId !== produtoId) }),
-      atualizarQuantidade: (produtoId, quantidade) => {
-        if (quantidade <= 0) {
-          get().removerItem(produtoId)
-        } else {
-          set({
-            itens: get().itens.map((i) =>
-              i.produtoId === produtoId ? { ...i, quantidade } : i
-            ),
-          })
-        }
+      remover: (produtoId) => set({ itens: get().itens.filter((i) => i.produtoId !== produtoId) }),
+      alterarQuantidade: (produtoId, quantidade) => {
+        if (quantidade <= 0) return get().remover(produtoId)
+        set({
+          itens: get().itens.map((i) =>
+            i.produtoId === produtoId ? { ...i, quantidade: Math.min(quantidade, i.estoque) } : i,
+          ),
+        })
       },
       limpar: () => set({ itens: [] }),
-      total: () =>
-        get().itens.reduce((acc, i) => acc + i.preco * i.quantidade, 0),
-      quantidadeTotal: () =>
-        get().itens.reduce((acc, i) => acc + i.quantidade, 0),
     }),
-    { name: 'ecofeira-carrinho' }
-  )
+    { name: 'ecofeira-carrinho-v2' },
+  ),
 )
+
+export const totalCarrinho = (itens: ItemCarrinho[]) => itens.reduce((t, i) => t + i.preco * i.quantidade, 0)
+export const quantidadeCarrinho = (itens: ItemCarrinho[]) => itens.reduce((t, i) => t + i.quantidade, 0)

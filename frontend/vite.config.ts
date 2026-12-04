@@ -2,24 +2,21 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
+// BASE_PATH=/EcoFeira/ no build do GitHub Pages (site servido em /<repositório>/).
 export default defineConfig({
+  base: process.env.BASE_PATH || '/',
   plugins: [react()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
-      '@components': path.resolve(__dirname, './src/components'),
-      '@pages': path.resolve(__dirname, './src/pages'),
-      '@store': path.resolve(__dirname, './src/store'),
-      '@services': path.resolve(__dirname, './src/services'),
-      '@hooks': path.resolve(__dirname, './src/hooks'),
-      '@types': path.resolve(__dirname, './src/types'),
     },
   },
   server: {
     port: 5173,
     proxy: {
+      // Em desenvolvimento, /api vai para a API Java (Spring Boot).
       '/api': {
-        target: 'http://localhost:3000',
+        target: process.env.API_PROXY || 'http://localhost:8080',
         changeOrigin: true,
       },
     },

@@ -1,0 +1,43 @@
+# Perfil padrão: H2 em memória — sobe com zero configuração (ideal para apresentação).
+# Para PostgreSQL: SPRING_PROFILES_ACTIVE=postgres (ver application-postgres.yml).
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: ecofeira-api
+  datasource:
+    url: jdbc:h2:mem:ecofeira;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    default-property-inclusion: always
+    serialization:
+      write-dates-as-timestamps: false
+
+springdoc:
+  swagger-ui:
+    path: /api/docs
+    operations-sorter: method
+    tags-sorter: alpha
+
+app:
+  jwt:
+    # Em produção defina JWT_SECRET (mínimo 32 caracteres).
+    secret: ${JWT_SECRET:ecofeira-chave-de-desenvolvimento-troque-em-producao-2026}
+    expiracao-horas: ${JWT_EXPIRACAO_HORAS:168}
+  cors:
+    origens: ${CORS_ORIGENS:http://localhost:5173,http://127.0.0.1:5173,https://guigomes2001.github.io}
+  seed:
+    enabled: ${SEED_ENABLED:true}

@@ -1,0 +1,15 @@
+# Deploy da API Java no Render (plano gratuito) — "New > Blueprint" apontando para este repositório.
+# Usa H2 em memória: os dados de demonstração são recriados a cada reinício.
+services:
+  - type: web
+    name: ecofeira-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/produtos
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGENS
+        value: https://guigomes2001.github.io,http://localhost:5173

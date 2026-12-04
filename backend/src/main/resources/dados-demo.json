@@ -1,0 +1,431 @@
+{
+  "usuarios": [
+    {
+      "nome": "Administrador EcoFeira",
+      "email": "admin@ecofeira.com",
+      "senha": "admin123",
+      "role": "ADMIN"
+    },
+    {
+      "nome": "Ana Consumidora",
+      "email": "cliente@ecofeira.com",
+      "senha": "123456",
+      "role": "CONSUMIDOR"
+    }
+  ],
+  "produtores": [
+    {
+      "usuario": {
+        "nome": "Maria Oliveira",
+        "email": "produtor@ecofeira.com",
+        "senha": "123456"
+      },
+      "nomeFantasia": "Viveiro Mata Viva",
+      "cpfCnpj": "12.345.678/0001-90",
+      "certificacaoOrganica": true,
+      "numeroCertificacao": "IBD-2024-0815",
+      "descricao": "Viveiro familiar especializado em folhagens tropicais para dentro de casa. Mudas aclimatadas e cultivadas com substrato orgânico.",
+      "cidade": "Brasília",
+      "estado": "DF",
+      "latitude": -15.7939,
+      "longitude": -47.8828,
+      "produtos": [
+        {
+          "nome": "Costela-de-adão",
+          "descricao": "A queridinha da decoração: folhas grandes e recortadas que crescem bem em ambientes claros.",
+          "preco": 89.9,
+          "unidade": "vaso 21 cm",
+          "estoque": 18,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/New_Monstera_Deliciosa_Leaf.jpg/960px-New_Monstera_Deliciosa_Leaf.jpg",
+          "luz": "Luz indireta",
+          "rega": "1x por semana"
+        },
+        {
+          "nome": "Jiboia",
+          "descricao": "Pendente, resistente e de crescimento rápido. Ótima para prateleiras e iniciantes.",
+          "preco": 29.9,
+          "unidade": "cuia 15 cm",
+          "estoque": 40,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Money_Plant_%28Epipremnum_aureum%29_4.jpg/960px-Money_Plant_%28Epipremnum_aureum%29_4.jpg",
+          "luz": "Luz indireta",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Calathea Orbifolia",
+          "descricao": "Folhas redondas listradas em prata. Gosta de umidade e luz filtrada.",
+          "preco": 69.9,
+          "unidade": "vaso 17 cm",
+          "estoque": 12,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Calathea_orbifolia_2.jpg/960px-Calathea_orbifolia_2.jpg",
+          "luz": "Meia-sombra",
+          "rega": "Solo sempre úmido"
+        },
+        {
+          "nome": "Zamioculca",
+          "descricao": "Quase indestrutível: tolera pouca luz e esquecimentos na rega.",
+          "preco": 59.9,
+          "unidade": "vaso 17 cm",
+          "estoque": 25,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Zamioculcas_zamiifolia_1.jpg/960px-Zamioculcas_zamiifolia_1.jpg",
+          "luz": "Sombra",
+          "rega": "A cada 15 dias"
+        },
+        {
+          "nome": "Filodendro Brasil",
+          "descricao": "Folhas em formato de coração, ideal para pendurar ou conduzir em tutor.",
+          "preco": 34.9,
+          "unidade": "cuia 15 cm",
+          "estoque": 30,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Philodendron_scandens_subsp_oxycardium2.jpg",
+          "luz": "Luz indireta",
+          "rega": "1x por semana"
+        },
+        {
+          "nome": "Espada-de-são-jorge",
+          "descricao": "Purifica o ar e aguenta sol ou sombra. Clássica das casas brasileiras.",
+          "preco": 44.9,
+          "unidade": "vaso 17 cm",
+          "estoque": 35,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Snake_Plant_%28Sansevieria_trifasciata_%27Laurentii%27%29.jpg/960px-Snake_Plant_%28Sansevieria_trifasciata_%27Laurentii%27%29.jpg",
+          "luz": "Meia-sombra",
+          "rega": "A cada 15 dias"
+        },
+        {
+          "nome": "Falsa-seringueira",
+          "descricao": "Folhas grandes e brilhantes. Vira uma arvorezinha elegante na sala.",
+          "preco": 79.9,
+          "unidade": "vaso 21 cm",
+          "estoque": 10,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Ficus_elastica_leaves_02.JPG/960px-Ficus_elastica_leaves_02.JPG",
+          "luz": "Luz indireta",
+          "rega": "1x por semana"
+        },
+        {
+          "nome": "Asplênio",
+          "descricao": "Samambaia ninho-de-passarinho, de folhas largas e onduladas.",
+          "preco": 49.9,
+          "unidade": "vaso 17 cm",
+          "estoque": 14,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Asplenium_nidus_%28Bukidnon%2C_Philippines%29_02.jpg/960px-Asplenium_nidus_%28Bukidnon%2C_Philippines%29_02.jpg",
+          "luz": "Meia-sombra",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Clorofito",
+          "descricao": "Folhas listradas e mudinhas pendentes. Uma das plantas mais fáceis de cuidar.",
+          "preco": 19.9,
+          "unidade": "cuia 13 cm",
+          "estoque": 45,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Hierbabuena_0611_Revised.jpg/960px-Hierbabuena_0611_Revised.jpg",
+          "luz": "Luz indireta",
+          "rega": "2x por semana"
+        }
+      ]
+    },
+    {
+      "usuario": {
+        "nome": "José Santos",
+        "email": "jose@florcerrado.com",
+        "senha": "123456"
+      },
+      "nomeFantasia": "Orquidário Flor do Cerrado",
+      "cpfCnpj": "23.456.789/0001-01",
+      "certificacaoOrganica": false,
+      "numeroCertificacao": null,
+      "descricao": "Orquídeas e plantas floríferas cultivadas em estufa, prontas para florir em casa.",
+      "cidade": "Planaltina",
+      "estado": "DF",
+      "latitude": -15.6206,
+      "longitude": -47.6527,
+      "produtos": [
+        {
+          "nome": "Orquídea Cattleya",
+          "descricao": "Flores grandes e perfumadas. Floresce uma a duas vezes por ano.",
+          "preco": 79.9,
+          "unidade": "vaso 12 cm",
+          "estoque": 15,
+          "categoria": "ORQUIDEAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Cattleya_labiata_Orchi_1013.jpg/960px-Cattleya_labiata_Orchi_1013.jpg",
+          "luz": "Luz indireta",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Orquídea Dendrobium",
+          "descricao": "Cachos de flores ao longo da haste. Gosta de bastante claridade.",
+          "preco": 54.9,
+          "unidade": "vaso 12 cm",
+          "estoque": 20,
+          "categoria": "ORQUIDEAS",
+          "imagem": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Dendrobium_nobile_-_flower_view_01.jpg",
+          "luz": "Meia-sombra",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Antúrio",
+          "descricao": "Inflorescências cerosas que duram semanas. Flores o ano todo.",
+          "preco": 49.9,
+          "unidade": "vaso 15 cm",
+          "estoque": 22,
+          "categoria": "FLORIFERAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/AnthuriumAndraenum.jpg/960px-AnthuriumAndraenum.jpg",
+          "luz": "Luz indireta",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Lírio-da-paz",
+          "descricao": "Flores brancas elegantes e folhagem escura. Avisa quando tem sede.",
+          "preco": 42.9,
+          "unidade": "vaso 15 cm",
+          "estoque": 26,
+          "categoria": "FLORIFERAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Spathiphyllum_cochlearispathum_RTBG.jpg/960px-Spathiphyllum_cochlearispathum_RTBG.jpg",
+          "luz": "Meia-sombra",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Ave-do-paraíso",
+          "descricao": "Flor tropical escultural, laranja e azul. Para varandas ensolaradas.",
+          "preco": 119.9,
+          "unidade": "vaso 25 cm",
+          "estoque": 6,
+          "categoria": "FLORIFERAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Ave-do-para%C3%ADso%2C_Strelitzia_reginae%2C_em_Bag%C3%A9%2C_Rio_Grande_do_Sul%2C_Brasil_-_55211233712.jpg/960px-Ave-do-para%C3%ADso%2C_Strelitzia_reginae%2C_em_Bag%C3%A9%2C_Rio_Grande_do_Sul%2C_Brasil_-_55211233712.jpg",
+          "luz": "Sol pleno",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Kalanchoe",
+          "descricao": "Buquê de pequenas flores que dura meses. Suculenta e resistente.",
+          "preco": 19.9,
+          "unidade": "vaso 11 cm",
+          "estoque": 38,
+          "categoria": "FLORIFERAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Kalanchoe_blossfeldiana_3.jpg/960px-Kalanchoe_blossfeldiana_3.jpg",
+          "luz": "Sol pleno",
+          "rega": "1x por semana"
+        },
+        {
+          "nome": "Rosa-do-deserto",
+          "descricao": "Caule escultural e flores intensas. Adora sol e pouca água.",
+          "preco": 64.9,
+          "unidade": "vaso 15 cm",
+          "estoque": 9,
+          "categoria": "FLORIFERAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Single_petal_Adenium_Flower.jpg/960px-Single_petal_Adenium_Flower.jpg",
+          "luz": "Sol pleno",
+          "rega": "A cada 10 dias"
+        }
+      ]
+    },
+    {
+      "usuario": {
+        "nome": "Carla Mendes",
+        "email": "carla@suculentaschapada.com",
+        "senha": "123456"
+      },
+      "nomeFantasia": "Suculentas da Chapada",
+      "cpfCnpj": "345.678.901-23",
+      "certificacaoOrganica": false,
+      "numeroCertificacao": null,
+      "descricao": "Pequeno cultivo de suculentas, cactos e plantas de mesa, com mudas feitas a partir de folhas e sementes.",
+      "cidade": "Sobradinho",
+      "estado": "DF",
+      "latitude": -15.6533,
+      "longitude": -47.7909,
+      "produtos": [
+        {
+          "nome": "Echeveria",
+          "descricao": "Rosetas azuladas em formato de flor. Perfeita para mesas e janelas.",
+          "preco": 14.9,
+          "unidade": "vaso 9 cm",
+          "estoque": 60,
+          "categoria": "SUCULENTAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Echeveria_elegans_-_1.png/960px-Echeveria_elegans_-_1.png",
+          "luz": "Sol pleno",
+          "rega": "1x por semana"
+        },
+        {
+          "nome": "Haworthia",
+          "descricao": "Suculenta compacta e translúcida, que aceita meia-sombra.",
+          "preco": 16.9,
+          "unidade": "vaso 9 cm",
+          "estoque": 40,
+          "categoria": "SUCULENTAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Haworthia_cymbiformis_1.jpg/960px-Haworthia_cymbiformis_1.jpg",
+          "luz": "Meia-sombra",
+          "rega": "A cada 10 dias"
+        },
+        {
+          "nome": "Árvore-de-jade",
+          "descricao": "Suculenta de tronco grosso que vive por décadas. Símbolo de prosperidade.",
+          "preco": 39.9,
+          "unidade": "vaso 15 cm",
+          "estoque": 20,
+          "categoria": "SUCULENTAS",
+          "imagem": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Crassula_ovata_700.jpg",
+          "luz": "Sol pleno",
+          "rega": "A cada 10 dias"
+        },
+        {
+          "nome": "Babosa",
+          "descricao": "Aloe vera: decorativa e com gel usado na pele.",
+          "preco": 24.9,
+          "unidade": "vaso 15 cm",
+          "estoque": 30,
+          "categoria": "SUCULENTAS",
+          "imagem": "https://upload.wikimedia.org/wikipedia/commons/0/01/Aloe_vera_pot.jpg",
+          "luz": "Sol pleno",
+          "rega": "A cada 10 dias"
+        },
+        {
+          "nome": "Cacto Mammillaria",
+          "descricao": "Cacto redondinho com coroa de flores cor-de-rosa.",
+          "preco": 22.9,
+          "unidade": "vaso 9 cm",
+          "estoque": 35,
+          "categoria": "CACTOS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Mammillaria_tayloriorum.jpg/960px-Mammillaria_tayloriorum.jpg",
+          "luz": "Sol pleno",
+          "rega": "A cada 15 dias"
+        },
+        {
+          "nome": "Cacto Echinopsis",
+          "descricao": "Produz flores enormes que abrem por poucos dias. Um espetáculo.",
+          "preco": 29.9,
+          "unidade": "vaso 11 cm",
+          "estoque": 18,
+          "categoria": "CACTOS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Echinopsis_oxygona_%283535885623%29.jpg/960px-Echinopsis_oxygona_%283535885623%29.jpg",
+          "luz": "Sol pleno",
+          "rega": "A cada 15 dias"
+        },
+        {
+          "nome": "Peperômia",
+          "descricao": "Folhas grossas e brilhantes, compacta e pet friendly.",
+          "preco": 27.9,
+          "unidade": "vaso 12 cm",
+          "estoque": 28,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Peperomia_obtusifolia_3-OB9.jpg/960px-Peperomia_obtusifolia_3-OB9.jpg",
+          "luz": "Luz indireta",
+          "rega": "1x por semana"
+        },
+        {
+          "nome": "Pilea",
+          "descricao": "A planta-moeda chinesa, de folhas redondas como moedas.",
+          "preco": 34.9,
+          "unidade": "vaso 12 cm",
+          "estoque": 16,
+          "categoria": "FOLHAGENS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Pilea_peperomioides_Chinese_money_plant.jpg/960px-Pilea_peperomioides_Chinese_money_plant.jpg",
+          "luz": "Luz indireta",
+          "rega": "1x por semana"
+        }
+      ]
+    },
+    {
+      "usuario": {
+        "nome": "Paulo Ribeiro",
+        "email": "paulo@sitiodasmudas.com",
+        "senha": "123456"
+      },
+      "nomeFantasia": "Sítio das Mudas",
+      "cpfCnpj": "45.678.901/0001-34",
+      "certificacaoOrganica": true,
+      "numeroCertificacao": "ECOCERT-BR-3321",
+      "descricao": "Mudas de ervas aromáticas e árvores frutíferas nativas, produzidas sem agrotóxicos.",
+      "cidade": "Formosa",
+      "estado": "GO",
+      "latitude": -15.5372,
+      "longitude": -47.3346,
+      "produtos": [
+        {
+          "nome": "Manjericão",
+          "descricao": "Para ter sempre à mão na cozinha. Quanto mais colhe, mais brota.",
+          "preco": 9.9,
+          "unidade": "vaso 11 cm",
+          "estoque": 50,
+          "categoria": "ERVAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Ocimum_basilicum_8zz.jpg/960px-Ocimum_basilicum_8zz.jpg",
+          "luz": "Sol pleno",
+          "rega": "Diária no calor"
+        },
+        {
+          "nome": "Alecrim",
+          "descricao": "Aromático e resistente, com florzinhas azuis.",
+          "preco": 12.9,
+          "unidade": "vaso 11 cm",
+          "estoque": 40,
+          "categoria": "ERVAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Rosemary_in_bloom.JPG/960px-Rosemary_in_bloom.JPG",
+          "luz": "Sol pleno",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Hortelã",
+          "descricao": "Folhas perfumadas para sucos, chás e receitas.",
+          "preco": 9.9,
+          "unidade": "vaso 11 cm",
+          "estoque": 45,
+          "categoria": "ERVAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Minze.jpg/960px-Minze.jpg",
+          "luz": "Meia-sombra",
+          "rega": "Solo sempre úmido"
+        },
+        {
+          "nome": "Lavanda",
+          "descricao": "Perfume marcante e flores roxas. Atrai abelhas e borboletas.",
+          "preco": 24.9,
+          "unidade": "vaso 13 cm",
+          "estoque": 22,
+          "categoria": "ERVAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Lavandula_angustifolia_%28English_lavender%29_%28SaatPilot%29.jpg/960px-Lavandula_angustifolia_%28English_lavender%29_%28SaatPilot%29.jpg",
+          "luz": "Sol pleno",
+          "rega": "1x por semana"
+        },
+        {
+          "nome": "Muda de Jabuticabeira",
+          "descricao": "Frutifica no tronco. Muda enxertada, produz em vaso grande.",
+          "preco": 89.9,
+          "unidade": "muda 60 cm",
+          "estoque": 12,
+          "categoria": "FRUTIFERAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Jabuticaba_%28do_tupi_%C3%AEabotikaba%2C_%27gordura_de_jabuti%27%29_07.jpg/960px-Jabuticaba_%28do_tupi_%C3%AEabotikaba%2C_%27gordura_de_jabuti%27%29_07.jpg",
+          "luz": "Sol pleno",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Muda de Limoeiro Tahiti",
+          "descricao": "Muda enxertada, começa a produzir em cerca de um ano.",
+          "preco": 49.9,
+          "unidade": "muda 50 cm",
+          "estoque": 15,
+          "categoria": "FRUTIFERAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/P1030323.JPG/960px-P1030323.JPG",
+          "luz": "Sol pleno",
+          "rega": "2x por semana"
+        },
+        {
+          "nome": "Muda de Pitangueira",
+          "descricao": "Frutinha nativa do Brasil, ótima para vasos e quintais.",
+          "preco": 39.9,
+          "unidade": "muda 40 cm",
+          "estoque": 18,
+          "categoria": "FRUTIFERAS",
+          "imagem": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Pitanga_%28do_tupi_%27ybapytanga%29_no_pampa_ga%C3%BAcho_01.jpg/960px-Pitanga_%28do_tupi_%27ybapytanga%29_no_pampa_ga%C3%BAcho_01.jpg",
+          "luz": "Sol pleno",
+          "rega": "2x por semana"
+        }
+      ]
+    }
+  ]
+}

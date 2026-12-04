@@ -1,7 +1,5 @@
-# EcoFeira Backend
-
-node_modules/
-dist/
-.env
+target/
 *.log
-coverage/
+.idea/
+*.iml
+.vscode/

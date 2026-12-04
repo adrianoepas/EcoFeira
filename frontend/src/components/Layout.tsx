@@ -1,112 +1,165 @@
-import { Outlet, Link, useNavigate } from 'react-router-dom'
-import { ShoppingCart, Leaf, User, LogOut, Menu, X } from 'lucide-react'
-import { useState } from 'react'
-import { useAuthStore } from '../store/auth.store'
-import { useCarrinhoStore } from '../store/carrinho.store'
+import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
+import { ShoppingBag, LogOut, Menu, X, Sprout, RotateCcw } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useAuthStore } from '@/store/auth.store'
+import { quantidadeCarrinho, useCarrinhoStore } from '@/store/carrinho.store'
+import { MODO_DEMO } from '@/services/api'
+import { reiniciarDemo } from '@/services/mockApi'
+import Logo from './Logo'
+
+const linkClasse = ({ isActive }: { isActive: boolean }) =>
+  `rounded-full px-3.5 py-2 text-sm font-medium transition ${
+    isActive ? 'bg-primary-100 text-primary-900' : 'text-primary-900/70 hover:bg-primary-50 hover:text-primary-900'}`
 
 export default function Layout() {
   const { usuario, logout } = useAuthStore()
-  const { quantidadeTotal } = useCarrinhoStore()
+  const itens = useCarrinhoStore((s) => s.itens)
+  const qtd = quantidadeCarrinho(itens)
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const queryClient = useQueryClient()
   const [menuAberto, setMenuAberto] = useState(false)
 
-  const handleLogout = () => {
+  // Ao trocar de página: fecha o menu e volta ao topo.
+  useEffect(() => {
+    setMenuAberto(false)
+    window.scrollTo({ top: 0 })
+  }, [pathname])
+
+  const sair = () => {
     logout()
+    queryClient.clear()
     navigate('/')
   }
 
+  const links = (
+    <>
+      <NavLink to="/catalogo" className={linkClasse}>Plantas</NavLink>
+      <NavLink to="/produtores" className={linkClasse}>Viveiros</NavLink>
+      {usuario && <NavLink to="/meus-pedidos" className={linkClasse}>Meus pedidos</NavLink>}
+      {usuario && usuario.role !== 'CONSUMIDOR' && (
+        <NavLink to="/painel" className={linkClasse}>Meu painel</NavLink>
+      )}
+    </>
+  )
+
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Header - acessível com role e aria */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Navegação principal">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 font-bold text-xl text-primary-700">
-              <Leaf className="w-6 h-6" aria-hidden="true" />
-              <span>EcoFeira</span>
+    <div className="flex min-h-screen flex-col">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
+        Pular para o conteúdo
+      </a>
+
+      <header className="sticky top-0 z-50 border-b border-primary-100/60 bg-creme-50/85 backdrop-blur-md">
+        <nav className="container-app flex h-16 items-center gap-4" aria-label="Navegação principal">
+          <Logo />
+
+          <div className="ml-6 hidden items-center gap-1 md:flex">{links}</div>
+
+          <div className="ml-auto flex items-center gap-2">
+            {usuario ? (
+              <div className="hidden items-center gap-2 md:flex">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-primary-200 text-sm font-bold text-primary-900" aria-hidden="true">
+                  {usuario.nome.charAt(0).toUpperCase()}
+                </span>
+                <span className="text-sm font-medium text-primary-900">{usuario.nome.split(' ')[0]}</span>
+                <button onClick={sair} className="btn-ghost px-2.5" aria-label="Sair da conta" title="Sair">
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="hidden items-center gap-1 md:flex">
+                <Link to="/login" className="btn-ghost">Entrar</Link>
+                <Link to="/cadastro" className="btn-secondary">Criar conta</Link>
+              </div>
+            )}
+
+            <Link
+              to="/carrinho"
+              className="relative grid h-10 w-10 place-items-center rounded-full bg-primary-700 text-white shadow-suave transition hover:bg-primary-800"
+              aria-label={`Carrinho com ${qtd} ${qtd === 1 ? 'item' : 'itens'}`}
+            >
+              <ShoppingBag className="h-5 w-5" />
+              {qtd > 0 && (
+                <span key={qtd} className="absolute -right-1 -top-1 grid h-5 min-w-5 animate-surgir place-items-center rounded-full bg-tomate-500 px-1 text-[11px] font-bold" aria-hidden="true">
+                  {qtd}
+                </span>
+              )}
             </Link>
 
-            {/* Nav Desktop */}
-            <div className="hidden md:flex items-center gap-6">
-              <Link to="/catalogo" className="text-gray-600 hover:text-primary-700 font-medium transition-colors">
-                Catálogo
-              </Link>
-              {usuario ? (
-                <>
-                  <Link to="/meus-pedidos" className="text-gray-600 hover:text-primary-700 font-medium transition-colors">
-                    Meus Pedidos
-                  </Link>
-                  <span className="text-gray-500 text-sm">Olá, {usuario.nome.split(' ')[0]}</span>
-                  <button onClick={handleLogout} className="text-gray-500 hover:text-red-600 transition-colors" aria-label="Sair">
-                    <LogOut className="w-5 h-5" />
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/login" className="text-gray-600 hover:text-primary-700 font-medium transition-colors">
-                    Entrar
-                  </Link>
-                  <Link to="/cadastro" className="btn-primary text-sm">
-                    Cadastrar
-                  </Link>
-                </>
-              )}
-              <Link to="/carrinho" className="relative p-2" aria-label={`Carrinho com ${quantidadeTotal()} itens`}>
-                <ShoppingCart className="w-6 h-6 text-gray-700" />
-                {quantidadeTotal() > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-primary-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold" aria-hidden="true">
-                    {quantidadeTotal()}
-                  </span>
-                )}
-              </Link>
-            </div>
-
-            {/* Mobile menu button */}
             <button
-              className="md:hidden p-2"
-              onClick={() => setMenuAberto(!menuAberto)}
+              className="grid h-10 w-10 place-items-center rounded-full text-primary-900 hover:bg-primary-50 md:hidden"
+              onClick={() => setMenuAberto((v) => !v)}
               aria-expanded={menuAberto}
-              aria-label="Menu"
+              aria-controls="menu-mobile"
+              aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
             >
-              {menuAberto ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {menuAberto ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
+        </nav>
 
-          {/* Mobile Nav */}
-          {menuAberto && (
-            <div className="md:hidden py-4 border-t border-gray-100 flex flex-col gap-3">
-              <Link to="/catalogo" className="text-gray-700 font-medium py-2" onClick={() => setMenuAberto(false)}>Catálogo</Link>
-              <Link to="/carrinho" className="text-gray-700 font-medium py-2" onClick={() => setMenuAberto(false)}>Carrinho ({quantidadeTotal()})</Link>
+        {menuAberto && (
+          <div id="menu-mobile" className="container-app flex flex-col gap-1 border-t border-primary-100/60 pb-4 pt-3 md:hidden animate-surgir">
+            {links}
+            <div className="mt-2 border-t border-primary-100/60 pt-3">
               {usuario ? (
-                <>
-                  <Link to="/meus-pedidos" className="text-gray-700 font-medium py-2" onClick={() => setMenuAberto(false)}>Meus Pedidos</Link>
-                  <button onClick={handleLogout} className="text-red-600 font-medium py-2 text-left">Sair</button>
-                </>
+                <button onClick={sair} className="btn-ghost w-full justify-start text-tomate-600">
+                  <LogOut className="h-4 w-4" /> Sair ({usuario.nome.split(' ')[0]})
+                </button>
               ) : (
-                <>
-                  <Link to="/login" className="text-gray-700 font-medium py-2" onClick={() => setMenuAberto(false)}>Entrar</Link>
-                  <Link to="/cadastro" className="btn-primary text-center" onClick={() => setMenuAberto(false)}>Cadastrar</Link>
-                </>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link to="/login" className="btn-secondary">Entrar</Link>
+                  <Link to="/cadastro" className="btn-primary">Criar conta</Link>
+                </div>
               )}
             </div>
-          )}
-        </nav>
+          </div>
+        )}
       </header>
 
-      {/* Conteúdo principal */}
-      <main className="flex-1" id="main-content">
+      <main id="conteudo" className="flex-1">
         <Outlet />
       </main>
 
-      {/* Footer */}
-      <footer className="bg-gray-800 text-gray-300 py-8 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Leaf className="w-5 h-5 text-primary-400" />
-            <span className="font-bold text-white">EcoFeira</span>
+      <footer className="mt-20 bg-primary-900 text-primary-100">
+        <div className="container-app grid gap-8 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <Logo claro />
+            <p className="mt-3 max-w-sm text-sm text-primary-100/70">
+              Marketplace de plantas de viveiros locais: conecta quem cultiva a quem quer mais verde em casa, com comércio justo e sem intermediários.
+            </p>
           </div>
-          <p className="text-sm">Marketplace Agrícola Local — Comércio justo e sustentável 🌱</p>
+          <div>
+            <p className="font-semibold text-white">Explorar</p>
+            <ul className="mt-3 space-y-2 text-sm text-primary-100/70">
+              <li><Link to="/catalogo" className="hover:text-white">Plantas</Link></li>
+              <li><Link to="/produtores" className="hover:text-white">Viveiros</Link></li>
+              <li><Link to="/cadastro?perfil=PRODUTOR" className="hover:text-white">Venda na EcoFeira</Link></li>
+              <li><Link to="/creditos" className="hover:text-white">Créditos das fotos</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-semibold text-white">Projeto acadêmico</p>
+            <p className="mt-3 text-sm text-primary-100/70">
+              Desenvolvimento Web Orientado a IA — CEUB<br />
+              React + Vite · Java 17 + Spring Boot 3
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="container-app flex flex-col items-center justify-between gap-3 py-4 text-xs text-primary-100/60 sm:flex-row">
+            <span className="inline-flex items-center gap-1.5"><Sprout className="h-3.5 w-3.5" /> EcoFeira © 2026</span>
+            {MODO_DEMO && (
+              <button
+                onClick={() => { reiniciarDemo(); window.location.reload() }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 hover:bg-white/10"
+                title="Apaga pedidos e cadastros feitos nesta demonstração"
+              >
+                <RotateCcw className="h-3 w-3" /> Modo demonstração · reiniciar dados
+              </button>
+            )}
+          </div>
         </div>
       </footer>
     </div>

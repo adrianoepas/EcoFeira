@@ -1,427 +1,251 @@
-# 🌱 EcoFeira — Marketplace Agrícola Local
+# 🌿 EcoFeira — Plantas direto do viveiro
 
-> Plataforma que conecta pequenos agricultores a consumidores urbanos, eliminando intermediários e promovendo comércio justo com rastreabilidade sustentável.
+> Marketplace que conecta viveiros e pequenos cultivadores locais a quem quer mais verde em casa: folhagens, orquídeas, suculentas, cactos, ervas e mudas frutíferas, sem intermediários e com guia de cuidados (luz e rega) em cada planta.
 
-**Versão:** 2.0 | **Status:** Em desenvolvimento  
-**Arquiteto:** Guilherme Gomes RA 22554183 | **Segurança:** Adriano Andrade RA 22554158  
+**Versão:** 2.1 | **Status:** MVP funcional
+**Arquiteto:** Guilherme Gomes RA 22554183 | **Segurança:** Adriano Andrade RA 22554158
 **Disciplina:** Desenvolvimento Web Orientado a IA — Professor: William Ribeiro (CEUB)
 
----
+### 🔗 Acesse online: **https://guigomes2001.github.io/EcoFeira/**
 
-## 📐 Arquitetura do Sistema
+| Conta de demonstração | E-mail | Senha |
+|---|---|---|
+| Consumidor | `cliente@ecofeira.com` | `123456` |
+| Viveiro (Viveiro Mata Viva) | `produtor@ecofeira.com` | `123456` |
+| Administrador | `admin@ecofeira.com` | `admin123` |
 
-### Estilo Arquitetural
-**Monolito Modular** — escolhido para acelerar o MVP mantendo separação lógica de domínios (Catálogo, Pedidos, Usuários). Facilita migração futura para microsserviços conforme escala.
-
-### Visão Geral
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                      USUÁRIO                            │
-│            (Browser / Mobile First)                     │
-└───────────────────────┬─────────────────────────────────┘
-                        │ HTTPS / TLS 1.3
-                        ▼
-┌─────────────────────────────────────────────────────────┐
-│              FRONTEND — React 18 + Vite                 │
-│         Zustand · Tailwind CSS · React Query            │
-│         Porta: 5173 (dev) / 80 (prod)                   │
-└───────────────────────┬─────────────────────────────────┘
-                        │ REST API (JWT Bearer)
-                        ▼
-┌─────────────────────────────────────────────────────────┐
-│              BACKEND — NestJS (TypeScript)               │
-│         Prisma ORM · Passport JWT · Swagger             │
-│         Porta: 3000                                     │
-│                                                         │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │
-│  │   Auth   │ │ Produtos │ │ Pedidos  │ │Produtores│  │
-│  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │
-│  ┌──────────┐ ┌──────────┐                             │
-│  │Pagamentos│ │ Usuários │                             │
-│  └──────────┘ └──────────┘                             │
-└───────┬─────────────────────────┬───────────────────────┘
-        │                         │
-        ▼                         ▼
-┌───────────────┐         ┌───────────────┐
-│  PostgreSQL   │         │    Stripe     │
-│  (Docker)     │         │  (Pagamentos) │
-│  Porta: 5432  │         │  (Externo)    │
-└───────────────┘         └───────────────┘
-        │
-        ▼
-┌───────────────┐
-│   Portainer   │
-│  (Docker UI)  │
-│  Porta: 9000  │
-└───────────────┘
-```
-
-### Fluxo de Requisição
-```
-Frontend → JWT no header → NestJS Guard → Service → Prisma → PostgreSQL
-                                       ↓
-                                   Stripe API (pagamentos)
-```
+> A versão publicada no GitHub Pages roda em **modo demonstração**: como o GitHub Pages só hospeda arquivos estáticos, a API é simulada no navegador com as **mesmas rotas e regras** da API Java (os dados ficam no `localStorage`; o botão no rodapé reinicia tudo).
+> Para ver a **API Java real** funcionando, siga o [passo a passo local](#-como-rodar-localmente) — leva 1 minuto e não precisa de banco instalado.
 
 ---
 
-## 🗄️ Banco de Dados — Padrão de Tabelas
+## 📐 Arquitetura
 
-> **Regra do Prof. William:** `tbl` + número + nome = `tbl_001_usuarios`
+**Monolito modular em camadas** — rápido para o MVP, com os domínios separados (Catálogo de plantas, Viveiros, Pedidos, Usuários, Pagamentos) para virar microsserviços no futuro.
 
 ```
-tbl_001_usuarios        → Contas de acesso (CONSUMIDOR / PRODUTOR / ADMIN)
-tbl_002_produtores      → Perfil do produtor + certificação orgânica
-tbl_003_produtos        → Catálogo com geolocalização e estoque
-tbl_004_pedidos         → Pedidos com status e endereço de entrega
-tbl_005_itens_pedido    → Itens de cada pedido (produto + quantidade + preço)
-tbl_006_pagamentos      → Integração Stripe por pedido
+┌──────────────────────────────────────────────────────────────┐
+│  FRONTEND — React 18 + Vite + TypeScript                     │
+│  Tailwind CSS · Zustand · React Query · React Hook Form + Zod│
+│  GitHub Pages (HashRouter)                                   │
+└────────────────────────────┬─────────────────────────────────┘
+                             │ REST/JSON · Authorization: Bearer <JWT>
+                             ▼
+┌──────────────────────────────────────────────────────────────┐
+│  BACKEND — Java 17 + Spring Boot 3                           │
+│                                                              │
+│  web/controller  →  service  →  repository  →  domain/entity │
+│   (HTTP + DTO)     (regras)    (Spring Data JPA)  (JPA)      │
+│                                                              │
+│  security/ JwtAuthFilter + JwtService (jjwt) + BCrypt        │
+│  exception/ GlobalExceptionHandler (erros padronizados)      │
+│  Swagger (springdoc-openapi) em /api/docs                    │
+└────────────────────────────┬─────────────────────────────────┘
+                             ▼
+        H2 em memória (dev/apresentação)  ou  PostgreSQL 16 (Docker)
 ```
 
-#### Diagrama ER simplificado
+### Fluxo de uma requisição
 ```
-tbl_001_usuarios
-    │── id (PK, UUID)
-    │── nome, email (UNIQUE), senha (bcrypt)
-    │── role: CONSUMIDOR | PRODUTOR | ADMIN
-    │
-    ├──► tbl_002_produtores
-    │        │── usuarioId (FK → usuarios)
-    │        │── nomeFantasia, cpfCnpj (UNIQUE)
-    │        │── certificacaoOrganica, latitude, longitude, cidade
-    │        │
-    │        └──► tbl_003_produtos
-    │                 │── produtorId (FK → produtores)
-    │                 │── nome, preco, unidade, estoque, categoria
-    │                 │
-    │                 └──► tbl_005_itens_pedido ◄──┐
-    │                                               │
-    └──► tbl_004_pedidos ───────────────────────────┘
-              │── usuarioId (FK → usuarios)
-              │── status, total, enderecoEntrega
-              │
-              └──► tbl_006_pagamentos
-                        │── pedidoId (FK → pedidos, UNIQUE)
-                        └── stripePaymentId, valor, status
+React → axios (injeta o JWT) → JwtAuthFilter → SecurityConfig (regras de acesso)
+      → Controller (valida DTO com @Valid) → Service (@Transactional, regra de negócio)
+      → Repository (JPA) → Banco
+Erros: Service lança exceção de negócio → GlobalExceptionHandler → { statusCode, message }
+```
+
+### Estrutura do backend
+```
+backend/src/main/java/br/ceub/ecofeira/
+├── EcoFeiraApplication.java
+├── config/        SecurityConfig, OpenApiConfig, DadosDemoSeeder
+├── security/      JwtService, JwtAuthFilter, UsuarioAutenticado
+├── domain/
+│   ├── entity/    Usuario, Produtor, Produto, Pedido, ItemPedido, Pagamento (+ EntidadeBase)
+│   └── enums/     Role, Categoria, StatusPedido, StatusPagamento
+├── repository/    interfaces Spring Data JPA
+├── service/       AuthService, ProdutoService, PedidoService, PagamentoService...
+├── web/
+│   ├── controller/  um controller REST por módulo
+│   └── dto/         records Java de entrada (Request) e saída (Response)
+└── exception/     exceções de negócio + GlobalExceptionHandler
 ```
 
 ---
 
-## 🛠️ Stack Tecnológica
+## 🗄️ Banco de Dados — padrão `tbl_NNN_nome`
 
-### Backend
-| Item | Tecnologia | Por quê |
-|------|-----------|---------|
-| Linguagem | TypeScript | Tipagem forte, segurança |
-| Framework | **NestJS** | Regra do Prof. William |
-| ORM | **Prisma** | Migrations, type-safe, anti SQL Injection |
-| Autenticação | **JWT + Passport** | Stateless, escalável |
-| Validação | class-validator | Previne entrada maliciosa (OWASP) |
-| Senhas | bcryptjs (salt 10) | Hash seguro (OWASP) |
-| Documentação | **Swagger** | Regra do Prof. William |
-| Testes | Jest + Mockito | Unitários e integração |
+| Tabela | Conteúdo |
+|---|---|
+| `tbl_001_usuarios` | Contas de acesso (CONSUMIDOR / PRODUTOR / ADMIN), senha em BCrypt |
+| `tbl_002_produtores` | Perfil do viveiro, CPF/CNPJ, certificação de cultivo orgânico, geolocalização |
+| `tbl_003_produtos` | Catálogo de plantas: preço (`NUMERIC(10,2)`), estoque, categoria, foto, luz e rega |
+| `tbl_004_pedidos` | Pedido, status, total e endereço de entrega |
+| `tbl_005_itens_pedido` | Produto + quantidade + **preço congelado no momento da compra** |
+| `tbl_006_pagamentos` | Um pagamento por pedido (integração Stripe simulada) |
 
-### Frontend
-| Item | Tecnologia | Por quê |
-|------|-----------|---------|
-| Framework | **React 18** | Doc. Arquitetura v2.0 |
-| Build | **Vite** | Doc. Arquitetura v2.0 |
-| Estado | **Zustand** | Doc. Arquitetura v2.0 |
-| Estilização | **Tailwind CSS** | Mobile First, Doc. v2.0 |
-| Formulários | React Hook Form + Zod | Validação client-side |
-| HTTP | Axios | Interceptors JWT automáticos |
-| Testes E2E | **Cypress** | Doc. Arquitetura v2.0 |
+```
+tbl_001_usuarios 1──1 tbl_002_produtores 1──N tbl_003_produtos
+       │                                             │
+       1                                             │
+       N                                             │
+tbl_004_pedidos 1──N tbl_005_itens_pedido N──1 ──────┘
+       1
+       1
+tbl_006_pagamentos
+```
 
-### Infraestrutura
-| Item | Tecnologia |
-|------|-----------|
-| Banco de Dados | **PostgreSQL 16** (Docker) |
-| Docker UI | **Portainer** |
-| Pagamentos | **Stripe** |
-| Segurança transporte | TLS 1.3 |
+As tabelas são criadas pelo Hibernate a partir das entidades JPA (`@Table(name = "tbl_00X_...")`).
 
 ---
 
-## 📁 Estrutura de Pastas
+## 🛠️ Stack
 
-```
-EcoFeira/
-│
-├── 📄 README.md
-├── 📄 docker-compose.yml          # PostgreSQL + Portainer
-├── 📄 .gitignore
-│
-├── 📂 backend/                    # API NestJS
-│   ├── 📄 package.json
-│   ├── 📄 tsconfig.json
-│   ├── 📄 nest-cli.json
-│   ├── 📄 .env.example            # ← copie para .env
-│   │
-│   ├── 📂 prisma/
-│   │   └── 📄 schema.prisma       # Modelos tbl_001 → tbl_006
-│   │
-│   └── 📂 src/
-│       ├── 📄 main.ts             # Bootstrap + Swagger + CORS
-│       ├── 📄 app.module.ts       # Módulo raiz
-│       │
-│       ├── 📂 prisma/             # PrismaService (singleton)
-│       │
-│       ├── 📂 common/
-│       │   ├── 📂 guards/         # JwtAuthGuard
-│       │   └── 📂 decorators/     # @UsuarioAtual, @Roles
-│       │
-│       └── 📂 modules/
-│           ├── 📂 auth/           # Login, registro, JWT strategy
-│           │   ├── dto/           # LoginDto, RegisterDto
-│           │   └── strategies/    # jwt.strategy.ts
-│           ├── 📂 usuarios/       # Perfil, listagem
-│           ├── 📂 produtores/     # Cadastro + certificação orgânica
-│           ├── 📂 produtos/       # CRUD + filtro geolocalizado
-│           ├── 📂 pedidos/        # Checkout + validação de estoque
-│           └── 📂 pagamentos/     # Integração Stripe
-│
-└── 📂 frontend/                   # SPA React + Vite
-    ├── 📄 package.json
-    ├── 📄 vite.config.ts          # Proxy /api → localhost:3000
-    ├── 📄 tailwind.config.js
-    ├── 📄 index.html              # Mobile First
-    │
-    └── 📂 src/
-        ├── 📄 main.tsx            # QueryClient + Toast
-        ├── 📄 App.tsx             # Rotas (react-router-dom v6)
-        ├── 📄 index.css           # Tailwind + a11y global
-        │
-        ├── 📂 components/
-        │   ├── Layout.tsx         # Header nav + footer
-        │   └── CardProduto.tsx    # Card do catálogo
-        │
-        ├── 📂 pages/
-        │   ├── HomePage.tsx       # Hero + benefícios
-        │   ├── CatalogoPage.tsx   # Filtro por categoria/cidade
-        │   ├── LoginPage.tsx      # Form validado (Zod)
-        │   ├── CarrinhoPage.tsx   # Zustand carrinho
-        │   ├── MeusPedidosPage.tsx
-        │   ├── ProdutoPage.tsx
-        │   ├── ProdutorPage.tsx
-        │   └── RegisterPage.tsx
-        │
-        ├── 📂 store/
-        │   ├── auth.store.ts      # Token + usuário (persist)
-        │   └── carrinho.store.ts  # Itens + total (persist)
-        │
-        └── 📂 services/
-            ├── api.ts             # Axios + interceptors JWT
-            └── index.ts           # authService, produtosService...
-```
+| Camada | Tecnologia | Por quê |
+|---|---|---|
+| Linguagem (back) | **Java 17** | Tipagem forte, LTS, padrão de mercado |
+| Framework | **Spring Boot 3.3** | Injeção de dependência, Web, Data JPA, Security |
+| Persistência | **Spring Data JPA / Hibernate** | Consultas parametrizadas (anti SQL Injection) |
+| Autenticação | **Spring Security + JWT (jjwt)** | Stateless, escalável |
+| Senhas | **BCrypt** (custo 10) | Hash seguro (OWASP) |
+| Validação | **Bean Validation** (`@NotBlank`, `@Email`, `@Min`...) | Rejeita entrada inválida antes da regra de negócio |
+| Documentação | **springdoc-openapi (Swagger)** | `/api/docs` |
+| Testes | **JUnit 5 + MockMvc** | Testes de integração da API |
+| Banco | **H2** (dev) / **PostgreSQL 16** (Docker) | Zero configuração para apresentar; Postgres em produção |
+| Frontend | **React 18 + Vite + TypeScript** | SPA rápida, mobile first |
+| Estilo | **Tailwind CSS** | Design system próprio (verde mata, creme, tomate) |
+| Estado | **Zustand** (sessão e carrinho) + **React Query** (dados da API) | |
+| Formulários | **React Hook Form + Zod** | Validação no cliente |
+| Hospedagem | **GitHub Pages** (front) · **Render** (API, opcional) | |
 
 ---
 
-## 🚀 Como Subir o Projeto
+## 🚀 Como rodar localmente
 
-### Pré-requisitos
-Certifique-se de ter instalado:
-- [Node.js 18+](https://nodejs.org/) — `node -v`
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) — `docker -v`
-- [Git](https://git-scm.com/) — `git -v`
+**Pré-requisitos:** Java 17+ e Maven, Node.js 18+. (Docker só se quiser PostgreSQL.)
 
----
-
-### PASSO 1 — Clonar / Abrir o Projeto
-
-```bash
-# Se ainda não está no diretório
-cd C:\Users\gui.gomes\Documents\EcoFeira
-```
-
----
-
-### PASSO 2 — Subir o Banco de Dados (Docker)
-
-```bash
-# Na raiz do projeto (onde está o docker-compose.yml)
-docker compose up -d
-```
-
-Isso sobe dois containers:
-| Container | URL | Usuário | Senha |
-|-----------|-----|---------|-------|
-| PostgreSQL | `localhost:5432` | `ecofeira` | `ecofeira_pass` |
-| Portainer | http://localhost:9000 | *(configurar na 1ª vez)* | — |
-
-Verificar se está rodando:
-```bash
-docker ps
-```
-
----
-
-### PASSO 3 — Configurar e Subir o Backend
-
+### 1. API Java (H2 em memória, já com dados de demonstração)
 ```bash
 cd backend
-
-# Instalar dependências
-npm install
-
-# Copiar e editar variáveis de ambiente
-copy .env.example .env
+mvn spring-boot:run
 ```
+- API: http://localhost:8080/api/v1/produtos
+- **Swagger:** http://localhost:8080/api/docs (faça login em `/auth/login`, copie o `access_token` e clique em **Authorize**)
+- Console do banco H2: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:ecofeira`, usuário `sa`, sem senha)
 
-Edite o arquivo `.env`:
-```env
-DATABASE_URL="postgresql://ecofeira:ecofeira_pass@localhost:5432/ecofeira_db?schema=public"
-JWT_SECRET="troque_por_uma_chave_muito_secreta_aqui"
-JWT_EXPIRES_IN="7d"
-PORT=3000
-NODE_ENV=development
-STRIPE_SECRET_KEY="sk_test_..."
-```
-
+### 2. Frontend ligado à API Java
 ```bash
-# Criar as tabelas no banco (migrations Prisma)
-npx prisma migrate dev --name init
-
-# Verificar as tabelas criadas
-npx prisma studio
-# → Abre interface visual em http://localhost:5555
-
-# Subir o servidor em modo desenvolvimento
-npm run start:dev
-```
-
-✅ Backend rodando em: http://localhost:3000  
-📚 Swagger (docs): http://localhost:3000/api/docs
-
----
-
-### PASSO 4 — Configurar e Subir o Frontend
-
-```bash
-# Abra um novo terminal
 cd frontend
-
-# Instalar dependências
 npm install
-
-# Subir em modo desenvolvimento
 npm run dev
 ```
+Acesse http://localhost:5173 — o Vite redireciona `/api` para `localhost:8080`.
 
-✅ Frontend rodando em: http://localhost:5173
+> Se a porta 8080 estiver ocupada: `PORT=8090 mvn spring-boot:run` e `API_PROXY=http://localhost:8090 npm run dev`.
 
-> O Vite já está configurado com proxy: qualquer chamada para `/api` é redirecionada para `http://localhost:3000` automaticamente.
+### Alternativa: tudo com Docker + PostgreSQL
+```bash
+docker compose up -d --build
+```
+Sobe PostgreSQL (5432), API Java (8080) e Portainer (9000).
+
+### Testes
+```bash
+cd backend
+mvn test
+```
+Cobrem: catálogo público com filtro, login inválido (401), rota protegida sem token (401), bloqueio de cadastro como ADMIN, checkout baixando estoque, cancelamento devolvendo estoque, estoque insuficiente (400) e produtor tentando alterar produto de outro (403).
 
 ---
 
-### PASSO 5 — Testar a Aplicação
-
-1. Acesse http://localhost:5173
-2. Clique em **Cadastrar** e crie uma conta
-3. Vá ao **Catálogo** (os produtos virão do banco assim que cadastrar)
-4. Teste o fluxo completo via **Swagger**: http://localhost:3000/api/docs
-
----
-
-## 📋 Endpoints da API
+## 📋 Endpoints da API (`/api/v1`)
 
 | Método | Rota | Descrição | Auth |
-|--------|------|-----------|:----:|
-| `POST` | `/api/v1/auth/register` | Cadastrar usuário | ❌ |
-| `POST` | `/api/v1/auth/login` | Login → retorna JWT | ❌ |
-| `GET` | `/api/v1/usuarios/me` | Meu perfil | ✅ |
-| `GET` | `/api/v1/produtores` | Listar produtores | ❌ |
-| `POST` | `/api/v1/produtores` | Cadastrar como produtor | ✅ |
-| `GET` | `/api/v1/produtos` | Catálogo (filtro categoria/cidade) | ❌ |
-| `GET` | `/api/v1/produtos/:id` | Detalhe do produto | ❌ |
-| `POST` | `/api/v1/produtos` | Criar produto | ✅ |
-| `PUT` | `/api/v1/produtos/:id` | Atualizar produto | ✅ |
-| `DELETE` | `/api/v1/produtos/:id` | Remover produto (soft delete) | ✅ |
-| `POST` | `/api/v1/pedidos` | Criar pedido (checkout) | ✅ |
-| `GET` | `/api/v1/pedidos` | Meus pedidos | ✅ |
-| `GET` | `/api/v1/pedidos/:id` | Detalhar pedido | ✅ |
-| `POST` | `/api/v1/pagamentos/:pedidoId/iniciar` | Iniciar pagamento Stripe | ✅ |
-| `POST` | `/api/v1/pagamentos/:id/confirmar` | Confirmar pagamento | ✅ |
+|---|---|---|:-:|
+| `POST` | `/auth/register` | Cadastro (CONSUMIDOR ou PRODUTOR) | ❌ |
+| `POST` | `/auth/login` | Login → JWT | ❌ |
+| `GET` | `/usuarios/me` | Meu perfil | ✅ |
+| `GET` | `/usuarios` | Listar usuários | 🔒 ADMIN |
+| `GET` | `/produtores?cidade=` | Listar produtores | ❌ |
+| `GET` | `/produtores/{id}` | Perfil do produtor + produtos | ❌ |
+| `GET` | `/produtores/me` | Meu perfil de produtor | ✅ |
+| `POST` | `/produtores` | Criar perfil de produtor | ✅ |
+| `GET` | `/produtos?categoria=&cidade=&busca=` | Catálogo de plantas com filtros (`FOLHAGENS`, `ORQUIDEAS`, `SUCULENTAS`...) | ❌ |
+| `GET` | `/produtos/{id}` | Detalhe do produto | ❌ |
+| `GET` | `/produtos/meus` | Produtos do produtor logado | ✅ |
+| `POST` | `/produtos` | Anunciar produto | ✅ produtor |
+| `PUT` | `/produtos/{id}` | Atualizar produto | ✅ dono/ADMIN |
+| `DELETE` | `/produtos/{id}` | Remover (exclusão lógica) | ✅ dono/ADMIN |
+| `POST` | `/pedidos` | Checkout (baixa estoque) | ✅ |
+| `GET` | `/pedidos` | Meus pedidos | ✅ |
+| `GET` | `/pedidos/{id}` | Detalhe do pedido | ✅ dono |
+| `POST` | `/pedidos/{id}/cancelar` | Cancelar pendente (devolve estoque) | ✅ dono |
+| `POST` | `/pagamentos/{pedidoId}/iniciar?metodo=PIX` | Iniciar pagamento | ✅ dono |
+| `POST` | `/pagamentos/{id}/confirmar` | Confirmar pagamento | ✅ dono |
 
-> **Auth ✅** = requer header `Authorization: Bearer <token>`
+Erros sempre no formato `{ "statusCode": 400, "message": "Estoque insuficiente para Rosa-do-deserto", "path": "...", "timestamp": "..." }`.
+
+---
+
+## 🧠 Regras de negócio implementadas
+
+- **Checkout transacional** (`@Transactional`): se qualquer item falhar (sem estoque, inativo), nada é gravado e nenhum estoque é baixado.
+- **Preço vem do banco**, nunca do front — o cliente não consegue alterar o valor do pedido. O preço fica congelado no item do pedido.
+- **Estoque** baixa no checkout e volta no cancelamento; a entidade `Produto` impede saldo negativo.
+- **Dinheiro em `BigDecimal`** (Java) e `NUMERIC(10,2)` (banco) — sem erro de arredondamento de `double`.
+- **A planta sempre pertence ao viveiro logado** — o id do viveiro não vem do cliente.
+- **Exclusão lógica** de produto: some do catálogo, mas pedidos antigos continuam íntegros.
+- **Pagamento idempotente**: clicar duas vezes em "pagar" não cria dois pagamentos.
+- Quem cadastra um viveiro passa a ter o papel `PRODUTOR`.
 
 ---
 
 ## 🔒 Segurança (OWASP Top 10 + LGPD)
 
-| Ameaça | Solução Implementada |
-|--------|----------------------|
-| SQL Injection | Prisma ORM — sem SQL cru |
-| XSS | React escapa HTML por padrão; CSP headers |
-| CSRF | JWT stateless (não usa cookies de sessão) |
-| Quebra de Autenticação | JWT com expiração + bcrypt salt 10 |
-| Dados Sensíveis | `.env` para segredos; TLS 1.3 em produção |
-| Validação de Entrada | `class-validator` em todos os DTOs |
-| CORS | Configurado no NestJS para origem do frontend |
-| LGPD | Dados mínimos coletados; senha nunca retornada |
+| Ameaça | Solução |
+|---|---|
+| SQL Injection | JPA/JPQL com parâmetros — sem SQL concatenado |
+| Quebra de autenticação | JWT assinado (HS256) com expiração + BCrypt |
+| Escalada de privilégio | Cadastro nunca cria ADMIN; `/usuarios` exige `ROLE_ADMIN` |
+| IDOR (acessar dado de outro usuário) | Pedidos/pagamentos sempre filtrados pelo id do usuário do token; produto só é alterado pelo dono |
+| XSS | React escapa HTML por padrão |
+| CSRF | API stateless com Bearer token (sem cookie de sessão) |
+| Validação de entrada | Bean Validation em todos os DTOs + Zod no front |
+| Vazamento de informação | Login com mensagem única ("Credenciais inválidas"); erro 500 sem stack trace |
+| CORS | Somente origens configuradas (`CORS_ORIGENS`) |
+| LGPD | Dados mínimos; senha nunca é devolvida pela API |
 
 ---
 
-## 📊 Requisitos Não Funcionais
+## 🌐 Publicação
 
-| Requisito | Meta | Como |
-|-----------|------|------|
-| Disponibilidade | 99,9% | Docker restart always |
-| Performance | < 300ms/req | Prisma query otimizado |
-| Escalabilidade | Horizontal | Monolito modular → microsserviços |
-| Segurança | LGPD + OWASP Top 10 | Ver tabela acima |
-| Manutenibilidade | Alta | Módulos independentes |
-
----
-
-## 🧪 Testes
-
-```bash
-# Backend — unitários (Jest)
-cd backend
-npm run test
-
-# Backend — cobertura
-npm run test:cov
-
-# Frontend — E2E (Cypress)
-cd frontend
-npm run test:e2e
-```
+- **Frontend (GitHub Pages):** branch `gh-pages`, gerada com
+  ```bash
+  cd frontend
+  VITE_DEMO=true BASE_PATH=/EcoFeira/ npm run build   # modo demonstração
+  ```
+- **API Java na nuvem (opcional):** o arquivo `render.yaml` permite criar o serviço no [Render](https://render.com) em *New → Blueprint*. Depois, gere o front apontando para ela:
+  ```bash
+  VITE_API_URL=https://ecofeira-api.onrender.com BASE_PATH=/EcoFeira/ npm run build
+  ```
 
 ---
 
-## 🐳 Comandos Docker Úteis
-
-```bash
-# Subir tudo
-docker compose up -d
-
-# Parar tudo
-docker compose down
-
-# Ver logs do PostgreSQL
-docker logs ecofeira_postgres
-
-# Reiniciar um container
-docker restart ecofeira_postgres
-
-# Remover volumes (APAGA OS DADOS!)
-docker compose down -v
-```
-
----
-
-## ⚠️ Problemas Comuns
+## ⚠️ Problemas comuns
 
 | Problema | Solução |
-|----------|---------|
-| `DATABASE_URL` inválida | Verifique se o Docker está rodando com `docker ps` |
-| Porta 5432 ocupada | Mude a porta no `docker-compose.yml` para `5433:5432` |
-| Erro de CORS | Verifique `FRONTEND_URL` no `.env` do backend |
-| JWT expirado | Faça login novamente para obter novo token |
-| `npx prisma migrate dev` falha | Verifique se o banco está acessível |
+|---|---|
+| Porta 8080 ocupada | `PORT=8090 mvn spring-boot:run` e `API_PROXY=http://localhost:8090 npm run dev` |
+| `mvn` usa Java 8 | Aponte `JAVA_HOME` para um JDK 17+ |
+| Erro de CORS | Inclua a origem do front em `CORS_ORIGENS` |
+| Token expirado (401) | O front desloga sozinho; faça login de novo |
+| Quero zerar a demonstração online | Rodapé do site → "reiniciar dados" |
 
 ---
 
-*EcoFeira v2.0 — Arquitetura aprovada em 30/10/2026*
+## 📷 Créditos das fotos
+
+As fotos das plantas são **reais**, do [Wikimedia Commons](https://commons.wikimedia.org), sob licenças Creative Commons / domínio público. Autor e licença de cada uma estão na página **Créditos das fotos** do site (`#/creditos`) e em `frontend/src/mock/creditos-fotos.json`.
+
+---
+
+*EcoFeira v2.1 — backend migrado de NestJS para Java/Spring Boot · nova interface · catálogo de plantas*
