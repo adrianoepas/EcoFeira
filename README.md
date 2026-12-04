@@ -3,7 +3,7 @@
 > Plataforma que conecta pequenos agricultores a consumidores urbanos, eliminando intermediários e promovendo comércio justo com rastreabilidade sustentável.
 
 **Versão:** 2.0 | **Status:** Em desenvolvimento  
-**Arquiteto:** Guilherme Gomes | **Segurança:** Adriano  
+**Arquiteto:** Guilherme Gomes RA 22554183 | **Segurança:** Adriano Andrade RA 22554158  
 **Disciplina:** Desenvolvimento Web Orientado a IA — Professor: William Ribeiro (CEUB)
 
 ---
