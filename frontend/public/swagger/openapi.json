@@ -1,0 +1,1227 @@
+{
+ "openapi": "3.0.1",
+ "info": {
+  "title": "EcoFeira API",
+  "description": "Marketplace Agrícola Local — Spring Boot 3 + JPA + JWT",
+  "version": "2.0"
+ },
+ "servers": [
+  {
+   "url": "http://localhost:8080",
+   "description": "API Java local (mvn spring-boot:run)"
+  }
+ ],
+ "tags": [
+  {
+   "name": "auth",
+   "description": "Autenticação e cadastro"
+  },
+  {
+   "name": "produtos",
+   "description": "Catálogo de produtos"
+  }
+ ],
+ "paths": {
+  "/api/v1/produtos/{id}": {
+   "get": {
+    "tags": [
+     "produtos"
+    ],
+    "summary": "Detalhe do produto",
+    "operationId": "buscarPorId",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/ProdutoResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "produtos"
+    ],
+    "summary": "Atualizar produto (somente o dono ou ADMIN)",
+    "operationId": "atualizar",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProdutoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/ProdutoResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "produtos"
+    ],
+    "summary": "Remover produto (exclusão lógica)",
+    "operationId": "remover",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/produtos": {
+   "get": {
+    "tags": [
+     "produtos"
+    ],
+    "summary": "Catálogo com filtros opcionais de categoria, cidade e nome",
+    "operationId": "listar_1",
+    "parameters": [
+     {
+      "name": "categoria",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "FOLHAGENS",
+        "FLORIFERAS",
+        "ORQUIDEAS",
+        "SUCULENTAS",
+        "CACTOS",
+        "ERVAS",
+        "FRUTIFERAS",
+        "OUTROS"
+       ]
+      }
+     },
+     {
+      "name": "cidade",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "busca",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ProdutoResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "produtos"
+    ],
+    "summary": "Anunciar produto (produtor logado)",
+    "operationId": "criar",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProdutoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/ProdutoResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/produtores": {
+   "get": {
+    "tags": [
+     "produtores"
+    ],
+    "summary": "Listar produtores (filtro opcional por cidade)",
+    "operationId": "listar_2",
+    "parameters": [
+     {
+      "name": "cidade",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ProdutorResponse"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "produtores"
+    ],
+    "summary": "Cadastrar meu perfil de produtor",
+    "operationId": "criar_1",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProdutorRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/ProdutorResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/pedidos": {
+   "get": {
+    "tags": [
+     "pedidos"
+    ],
+    "summary": "Meus pedidos",
+    "operationId": "listar_3",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PedidoResponse"
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "pedidos"
+    ],
+    "summary": "Checkout — cria o pedido e baixa o estoque",
+    "operationId": "criar_2",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PedidoRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PedidoResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/pedidos/{id}/cancelar": {
+   "post": {
+    "tags": [
+     "pedidos"
+    ],
+    "summary": "Cancelar pedido pendente (devolve o estoque)",
+    "operationId": "cancelar",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PedidoResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/pagamentos/{pedidoId}/iniciar": {
+   "post": {
+    "tags": [
+     "pagamentos"
+    ],
+    "summary": "Iniciar pagamento do pedido (PIX ou CARTAO — simulado)",
+    "operationId": "iniciar",
+    "parameters": [
+     {
+      "name": "pedidoId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "metodo",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PagamentoResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/pagamentos/{id}/confirmar": {
+   "post": {
+    "tags": [
+     "pagamentos"
+    ],
+    "summary": "Confirmar pagamento — pedido passa para CONFIRMADO",
+    "operationId": "confirmar",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PagamentoResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/auth/register": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Cadastro de novo usuário",
+    "operationId": "register",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/login": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Login — devolve o JWT",
+    "operationId": "login",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/usuarios": {
+   "get": {
+    "tags": [
+     "usuarios"
+    ],
+    "summary": "Listar usuários (somente ADMIN)",
+    "operationId": "listar",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/UsuarioResponse"
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/usuarios/me": {
+   "get": {
+    "tags": [
+     "usuarios"
+    ],
+    "summary": "Dados do usuário logado",
+    "operationId": "meuPerfil",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/UsuarioResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/produtos/meus": {
+   "get": {
+    "tags": [
+     "produtos"
+    ],
+    "summary": "Produtos do produtor logado",
+    "operationId": "meus",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ProdutoResponse"
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/produtores/{id}": {
+   "get": {
+    "tags": [
+     "produtores"
+    ],
+    "summary": "Perfil público do produtor com seus produtos",
+    "operationId": "buscarPorId_1",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/ProdutorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/produtores/me": {
+   "get": {
+    "tags": [
+     "produtores"
+    ],
+    "summary": "Meu perfil de produtor",
+    "operationId": "meuPerfil_1",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/ProdutorResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  },
+  "/api/v1/pedidos/{id}": {
+   "get": {
+    "tags": [
+     "pedidos"
+    ],
+    "summary": "Detalhe do pedido",
+    "operationId": "detalhar",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "*/*": {
+        "schema": {
+         "$ref": "#/components/schemas/PedidoResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ProdutoRequest": {
+    "required": [
+     "categoria",
+     "estoque",
+     "nome",
+     "preco",
+     "unidade"
+    ],
+    "type": "object",
+    "properties": {
+     "nome": {
+      "maxLength": 120,
+      "minLength": 0,
+      "type": "string",
+      "example": "Costela-de-adão"
+     },
+     "descricao": {
+      "maxLength": 1000,
+      "minLength": 0,
+      "type": "string",
+      "example": "Folhas grandes e recortadas"
+     },
+     "preco": {
+      "minimum": 0.01,
+      "exclusiveMinimum": false,
+      "type": "number",
+      "example": 89.9
+     },
+     "unidade": {
+      "maxLength": 20,
+      "minLength": 0,
+      "type": "string",
+      "example": "vaso 21 cm"
+     },
+     "estoque": {
+      "minimum": 0,
+      "type": "integer",
+      "format": "int32",
+      "example": 100
+     },
+     "categoria": {
+      "type": "string",
+      "enum": [
+       "FOLHAGENS",
+       "FLORIFERAS",
+       "ORQUIDEAS",
+       "SUCULENTAS",
+       "CACTOS",
+       "ERVAS",
+       "FRUTIFERAS",
+       "OUTROS"
+      ]
+     },
+     "imagem": {
+      "maxLength": 500,
+      "minLength": 0,
+      "type": "string",
+      "example": "https://upload.wikimedia.org/...jpg"
+     },
+     "luz": {
+      "maxLength": 40,
+      "minLength": 0,
+      "type": "string",
+      "example": "Luz indireta"
+     },
+     "rega": {
+      "maxLength": 40,
+      "minLength": 0,
+      "type": "string",
+      "example": "1x por semana"
+     }
+    }
+   },
+   "ProdutoResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "nome": {
+      "type": "string"
+     },
+     "descricao": {
+      "type": "string"
+     },
+     "preco": {
+      "type": "number"
+     },
+     "unidade": {
+      "type": "string"
+     },
+     "estoque": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "categoria": {
+      "type": "string",
+      "enum": [
+       "FOLHAGENS",
+       "FLORIFERAS",
+       "ORQUIDEAS",
+       "SUCULENTAS",
+       "CACTOS",
+       "ERVAS",
+       "FRUTIFERAS",
+       "OUTROS"
+      ]
+     },
+     "imagem": {
+      "type": "string"
+     },
+     "luz": {
+      "type": "string"
+     },
+     "rega": {
+      "type": "string"
+     },
+     "criadoEm": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "produtor": {
+      "$ref": "#/components/schemas/ProdutorResumo"
+     }
+    }
+   },
+   "ProdutorResumo": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "nomeFantasia": {
+      "type": "string"
+     },
+     "cidade": {
+      "type": "string"
+     },
+     "estado": {
+      "type": "string"
+     },
+     "latitude": {
+      "type": "number",
+      "format": "double"
+     },
+     "longitude": {
+      "type": "number",
+      "format": "double"
+     },
+     "certificacaoOrganica": {
+      "type": "boolean"
+     }
+    }
+   },
+   "ProdutorRequest": {
+    "required": [
+     "cidade",
+     "cpfCnpj",
+     "estado",
+     "nomeFantasia"
+    ],
+    "type": "object",
+    "properties": {
+     "nomeFantasia": {
+      "maxLength": 120,
+      "minLength": 0,
+      "type": "string",
+      "example": "Sítio Verde Vivo"
+     },
+     "cpfCnpj": {
+      "pattern": "^[0-9./-]{11,18}$",
+      "type": "string",
+      "example": "123.456.789-00"
+     },
+     "certificacaoOrganica": {
+      "type": "boolean"
+     },
+     "numeroCertificacao": {
+      "maxLength": 60,
+      "minLength": 0,
+      "type": "string"
+     },
+     "descricao": {
+      "maxLength": 1000,
+      "minLength": 0,
+      "type": "string"
+     },
+     "latitude": {
+      "type": "number",
+      "format": "double"
+     },
+     "longitude": {
+      "type": "number",
+      "format": "double"
+     },
+     "cidade": {
+      "maxLength": 80,
+      "minLength": 0,
+      "type": "string",
+      "example": "Brasília"
+     },
+     "estado": {
+      "pattern": "^[A-Za-z]{2}$",
+      "type": "string",
+      "example": "DF"
+     }
+    }
+   },
+   "ProdutorResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "nomeFantasia": {
+      "type": "string"
+     },
+     "descricao": {
+      "type": "string"
+     },
+     "cidade": {
+      "type": "string"
+     },
+     "estado": {
+      "type": "string"
+     },
+     "certificacaoOrganica": {
+      "type": "boolean"
+     },
+     "numeroCertificacao": {
+      "type": "string"
+     },
+     "latitude": {
+      "type": "number",
+      "format": "double"
+     },
+     "longitude": {
+      "type": "number",
+      "format": "double"
+     },
+     "totalProdutos": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "produtos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProdutoResponse"
+      }
+     }
+    }
+   },
+   "Item": {
+    "required": [
+     "produtoId",
+     "quantidade"
+    ],
+    "type": "object",
+    "properties": {
+     "produtoId": {
+      "type": "string"
+     },
+     "quantidade": {
+      "maximum": 999,
+      "minimum": 1,
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "PedidoRequest": {
+    "required": [
+     "enderecoEntrega",
+     "itens"
+    ],
+    "type": "object",
+    "properties": {
+     "itens": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Item"
+      }
+     },
+     "enderecoEntrega": {
+      "maxLength": 300,
+      "minLength": 0,
+      "type": "string",
+      "example": "SQS 308 Bloco C, Asa Sul, Brasília - DF"
+     }
+    }
+   },
+   "ItemResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "quantidade": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "precoUnit": {
+      "type": "number"
+     },
+     "subtotal": {
+      "type": "number"
+     },
+     "produto": {
+      "$ref": "#/components/schemas/ProdutoItem"
+     }
+    }
+   },
+   "PagamentoResumo": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "PENDENTE",
+       "APROVADO",
+       "RECUSADO",
+       "REEMBOLSADO"
+      ]
+     },
+     "metodoPagamento": {
+      "type": "string"
+     }
+    }
+   },
+   "PedidoResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "PENDENTE",
+       "CONFIRMADO",
+       "EM_PREPARO",
+       "EM_ENTREGA",
+       "ENTREGUE",
+       "CANCELADO"
+      ]
+     },
+     "total": {
+      "type": "number"
+     },
+     "enderecoEntrega": {
+      "type": "string"
+     },
+     "criadoEm": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "itens": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ItemResponse"
+      }
+     },
+     "pagamento": {
+      "$ref": "#/components/schemas/PagamentoResumo"
+     }
+    }
+   },
+   "ProdutoItem": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "nome": {
+      "type": "string"
+     },
+     "unidade": {
+      "type": "string"
+     },
+     "imagem": {
+      "type": "string"
+     }
+    }
+   },
+   "PagamentoResponse": {
+    "type": "object",
+    "properties": {
+     "pagamentoId": {
+      "type": "string"
+     },
+     "pedidoId": {
+      "type": "string"
+     },
+     "valor": {
+      "type": "number"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "PENDENTE",
+       "APROVADO",
+       "RECUSADO",
+       "REEMBOLSADO"
+      ]
+     },
+     "metodoPagamento": {
+      "type": "string"
+     },
+     "clientSecret": {
+      "type": "string"
+     },
+     "mensagem": {
+      "type": "string"
+     }
+    }
+   },
+   "RegisterRequest": {
+    "required": [
+     "email",
+     "nome",
+     "senha"
+    ],
+    "type": "object",
+    "properties": {
+     "nome": {
+      "maxLength": 120,
+      "minLength": 0,
+      "type": "string",
+      "example": "João Silva"
+     },
+     "email": {
+      "type": "string",
+      "example": "joao@email.com"
+     },
+     "senha": {
+      "maxLength": 72,
+      "minLength": 6,
+      "type": "string",
+      "example": "senha123"
+     },
+     "role": {
+      "type": "string",
+      "description": "CONSUMIDOR ou PRODUTOR (ADMIN não pode ser escolhido no cadastro)",
+      "enum": [
+       "CONSUMIDOR",
+       "PRODUTOR",
+       "ADMIN"
+      ]
+     }
+    }
+   },
+   "AuthResponse": {
+    "type": "object",
+    "properties": {
+     "usuario": {
+      "$ref": "#/components/schemas/UsuarioResponse"
+     },
+     "access_token": {
+      "type": "string"
+     }
+    }
+   },
+   "UsuarioResponse": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "nome": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "CONSUMIDOR",
+       "PRODUTOR",
+       "ADMIN"
+      ]
+     },
+     "criadoEm": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "LoginRequest": {
+    "required": [
+     "email",
+     "senha"
+    ],
+    "type": "object",
+    "properties": {
+     "email": {
+      "type": "string",
+      "example": "cliente@ecofeira.com"
+     },
+     "senha": {
+      "type": "string",
+      "example": "123456"
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer",
+    "bearerFormat": "JWT"
+   }
+  }
+ }
+}

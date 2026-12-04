@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoFeira API · Swagger</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css" />
+    <style>
+      body { margin: 0; background: #fdfbf6; }
+      .aviso { font: 14px/1.5 Inter, system-ui, sans-serif; background: #1f5935; color: #f1f8f2; padding: 12px 20px; }
+      .aviso a { color: #b9dfc2; }
+      .swagger-ui .topbar { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="aviso">
+      📚 Documentação da API Java (Spring Boot) do EcoFeira — gerada automaticamente pelo springdoc-openapi.
+      Para testar as rotas ("Try it out"), rode a API localmente com <code>mvn spring-boot:run</code> (porta 8080).
+      · <a href="../">Voltar para a loja</a>
+    </div>
+    <div id="swagger-ui"></div>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+    <script>
+      window.ui = SwaggerUIBundle({
+        url: 'openapi.json',
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        persistAuthorization: true,
+        tagsSorter: 'alpha',
+        operationsSorter: 'method',
+      })
+    </script>
+  </body>
+</html>

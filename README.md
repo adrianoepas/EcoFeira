@@ -7,6 +7,8 @@
 **Disciplina:** Desenvolvimento Web Orientado a IA — Professor: William Ribeiro (CEUB)
 
 ### 🔗 Acesse online: **https://guigomes2001.github.io/EcoFeira/**
+### 📚 Swagger da API: **https://guigomes2001.github.io/EcoFeira/swagger/**
+> Documentação gerada pela própria API Java (springdoc-openapi). Com a API rodando localmente, o mesmo Swagger fica em **http://localhost:8080/api/docs** e permite testar as rotas (botão **Authorize** com o JWT do login).
 
 | Conta de demonstração | E-mail | Senha |
 |---|---|---|
@@ -158,6 +160,17 @@ Cobrem: catálogo público com filtro, login inválido (401), rota protegida sem
 ---
 
 ## 📋 Endpoints da API (`/api/v1`)
+
+📚 **Swagger:** [online](https://guigomes2001.github.io/EcoFeira/swagger/) (documentação) · `http://localhost:8080/api/docs` (com a API rodando, permite executar as rotas).
+
+Como testar no Swagger local:
+1. Abra `POST /api/v1/auth/login` → **Try it out** → envie `{"email":"cliente@ecofeira.com","senha":"123456"}`.
+2. Copie o `access_token` da resposta.
+3. Clique em **Authorize** (cadeado no topo), cole o token e confirme.
+4. Agora as rotas protegidas (pedidos, pagamentos, produtos do viveiro) funcionam.
+
+> O arquivo `frontend/public/swagger/openapi.json` é exportado de `http://localhost:8080/v3/api-docs`. Se mudar a API, gere de novo:
+> `curl -s localhost:8080/v3/api-docs > frontend/public/swagger/openapi.json`
 
 | Método | Rota | Descrição | Auth |
 |---|---|---|:-:|
