@@ -2,7 +2,7 @@
  "openapi": "3.0.1",
  "info": {
   "title": "EcoFeira API",
-  "description": "Marketplace Agrícola Local — Spring Boot 3 + JPA + JWT",
+  "description": "Marketplace de plantas de viveiros locais — Spring Boot 3 + JPA + JWT",
   "version": "2.0"
  },
  "servers": [

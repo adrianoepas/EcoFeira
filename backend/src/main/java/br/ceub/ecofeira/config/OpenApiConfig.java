@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @OpenAPIDefinition(info = @Info(
         title = "EcoFeira API",
         version = "2.0",
-        description = "Marketplace Agrícola Local — Spring Boot 3 + JPA + JWT"))
+        description = "Marketplace de plantas de viveiros locais — Spring Boot 3 + JPA + JWT"))
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class OpenApiConfig {
 }
